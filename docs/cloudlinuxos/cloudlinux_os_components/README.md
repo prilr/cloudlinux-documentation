@@ -3245,7 +3245,14 @@ when the size of the `/dev/shm` is specified in percentage of user’s physical 
 
 #### Preventing process from entering CageFS on error
 
-Starting from CageFS v.7.2.0-1, you can prevent a process from work if it can't enter to CageFS. The option is disabled by default.
+Starting from CageFS v.7.2.0-1, you can prevent a process from running if it can't enter CageFS. The default depends on the CageFS version that was first installed on the server:
+
+* v.7.6.59-1 or later: the option is enabled.
+* An earlier version: the option is disabled. Updating CageFS does not change it.
+
+:::tip Note
+This option does not control sessions that are opened through PAM, such as SSH, SFTP, su and cron. A session of a user with CageFS enabled is refused if the user can't enter CageFS, whether the file `/etc/cagefs/fail.on.error` exists or not. For the services and users this applies to, see [PAM configuration](./#pam-configuration) and [LVE PAM module](./#lve-pam-module).
+:::
 
 To enable it, run the following commands:
 
@@ -3262,6 +3269,8 @@ cagefsctl --remount-all (cagefsctl --remount <user>)
 ```
 
 The message “Act like CageFS is disabled” in the `/var/log/messages` will be displayed regardless the file `/etc/cagefs/fail.on.error` is available or not.
+
+If a session was refused, the message “CageFS is on for the account but it was not jailed: session denied” is also written to `/var/log/secure` (`/var/log/auth.log` on Ubuntu). To find the cause, look at the text in brackets after “Act like CageFS is disabled”.
 
 
 ### Integration with control panels
